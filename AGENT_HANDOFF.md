@@ -7,7 +7,7 @@ Read this before starting. Update it at the end of every task (in the same pull 
 - **Phase:** playable MVP code complete (phases 3-8 in code); next: ForgeGUI icons, owner Studio test.
 - **Integration branch:** `develop`. `main` holds only the initial commit and changes only through
   an owner-approved pull request.
-- **Latest work:** branch `mvp/playable` (services, arena, client UI, combat, monetisation).
+- **Latest work:** branch `assets/power-icons` (25 ForgeGUI power icons, `docs/ASSETS.md`).
 - **Tests:** `scripts/check.ps1`: 45 passed, 0 failed (Lune). Rojo build, StyLua and Selene clean.
 - **Studio:** not yet play-tested. Checklist: `docs/STUDIO_TESTS.md`.
 - **Files being modified right now:** none (between tasks).
@@ -32,7 +32,7 @@ Read this before starting. Update it at the end of every task (in the same pull 
 
 ## Outstanding (in order)
 
-1. ForgeGUI image assets (power icons); owner uploads; ids into `Config/Powers` (`Icon`).
+1. Owner uploads the 25 power icons (`docs/ASSETS.md`); ids into `Config/Powers` (`Icon`).
 2. Owner Studio test (`docs/STUDIO_TESTS.md`); fix what it finds.
 3. Owner creates passes and products; ids into `Config/Monetization`.
 4. Release checklist: description, icon, thumbnails, private then public test.
@@ -45,4 +45,4 @@ Read this before starting. Update it at the end of every task (in the same pull 
 
 ## Next recommended task
 
-Outstanding item 1 (ForgeGUI icons), then wait for the owner's Studio results.
+Wait for the owner's Studio results and icon ids; meanwhile: sound, more powers, polish.
