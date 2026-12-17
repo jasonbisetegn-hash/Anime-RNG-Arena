@@ -114,7 +114,7 @@ return table.freeze({
 	World = {
 		ArenaCenter = { 0, 0, 0 },
 		ArenaRadius = 95,
-		LobbyCenter = { 0, 6, -150 },
+		LobbyCenter = { 0, 0, -150 },
 		LobbySize = { 110, 70 }, -- X by Z
 		KillY = -60,
 	},
