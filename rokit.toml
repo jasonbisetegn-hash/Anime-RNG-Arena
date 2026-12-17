@@ -1,0 +1,7 @@
+# Toolchain pinned per project. Install everything with: rokit install
+# Versions were not checked online during setup; if one fails, bump it here.
+[tools]
+rojo = "rojo-rbx/rojo@7.4.4"
+stylua = "JohnnyMorganz/StyLua@2.0.2"
+selene = "Kampfkarren/selene@0.28.0"
+lune = "lune-org/lune@0.8.9"
