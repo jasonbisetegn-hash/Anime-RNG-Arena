@@ -4,7 +4,18 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Services = ServerScriptService:WaitForChild("Server"):WaitForChild("Services")
 
-local ORDER: { string } = {}
+local ORDER: { string } = {
+	"RemoteService",
+	"PlayerDataService",
+	"MonetizationService",
+	"EconomyService",
+	"RollService",
+	"InventoryService",
+	"ArenaService",
+	"CombatService",
+	"RoundService",
+	"LeaderboardService",
+}
 
 local services: { [string]: any } = {}
 for _, name in ORDER do

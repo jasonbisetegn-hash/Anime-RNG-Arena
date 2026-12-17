@@ -4,12 +4,12 @@ Read this before starting. Update it at the end of every task (in the same pull 
 
 ## Current state
 
-- **Phase:** 2 (RNG engine) done in pure modules; next is the playable MVP (services, arena, UI).
+- **Phase:** playable MVP code complete (phases 3-8 in code); next: ForgeGUI icons, owner Studio test.
 - **Integration branch:** `develop`. `main` holds only the initial commit and changes only through
   an owner-approved pull request.
-- **Latest work:** branch `phase1/foundation` (foundation and RNG engine).
+- **Latest work:** branch `mvp/playable` (services, arena, client UI, combat, monetisation).
 - **Tests:** `scripts/check.ps1`: 45 passed, 0 failed (Lune). Rojo build, StyLua and Selene clean.
-- **Studio:** not yet play-tested.
+- **Studio:** not yet play-tested. Checklist: `docs/STUDIO_TESTS.md`.
 - **Files being modified right now:** none (between tasks).
 
 ## Done
@@ -22,21 +22,27 @@ Read this before starting. Update it at the end of every task (in the same pull 
   `CombatRules` (aim validation, hit shapes, safe zone, cooldowns, knockback), `Data/Template`
   (shape, repair, migrations, receipts), `Data/SessionLock`.
 
+- Server services: PlayerData (session lock, autosave, shutdown), Remote (rate limits), Roll,
+  Inventory, Economy (snapshot, rewards, passive income, daily, milestones, rebirth, tutorial,
+  leaderstats), Monetization (passes, ProcessReceipt with duplicate protection), Arena (world built in
+  code: lobby safe zone, stations, bridge, arena, dummies, nameplates), Combat, Round, Leaderboard.
+- Client: HUD, roll window (reel, reveal, odds, pity, history, auto, fast), Powers (filter, sort,
+  inspect, equip, convert), Shop, Daily, Profile/Rebirth, combat input (keyboard, mouse, touch,
+  gamepad), effects (11 styles), onboarding.
+
 ## Outstanding (in order)
 
-1. Server: PlayerDataService, RemoteService, RollService, InventoryService, EconomyService.
-2. Arena world (lobby safe zone, stations, arena, boundaries), CombatService, RoundService,
-   respawning, kill tracking, LeaderboardService.
-3. Client: HUD, roll window (reel and reveal), inventory, combat input (keyboard, mouse, touch),
-   effects, daily reward, profile and rebirth, onboarding.
-4. Monetisation: passes and products config, ProcessReceipt, shop UI.
-5. ForgeGUI image assets (power icons, rarity frames); owner uploads; ids into config.
-6. Studio checklist (`docs/STUDIO_TESTS.md`), owner play-test, release checklist.
+1. ForgeGUI image assets (power icons); owner uploads; ids into `Config/Powers` (`Icon`).
+2. Owner Studio test (`docs/STUDIO_TESTS.md`); fix what it finds.
+3. Owner creates passes and products; ids into `Config/Monetization`.
+4. Release checklist: description, icon, thumbnails, private then public test.
 
 ## Known issues
 
-- None yet.
+- Not play-tested in Studio yet (agents cannot run Studio).
+- Combat animations are procedural arm poses; real animation assets can replace them later.
+- No sound effects yet.
 
 ## Next recommended task
 
-Outstanding item 1.
+Outstanding item 1 (ForgeGUI icons), then wait for the owner's Studio results.
