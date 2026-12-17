@@ -1,0 +1,18 @@
+# Generated
+sourcemap.json
+roblox.yml
+/build/
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Packages (only if Wally is added later)
+Packages/
+ServerPackages/
+DevPackages/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
