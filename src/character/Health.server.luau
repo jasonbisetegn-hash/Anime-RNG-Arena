@@ -1,0 +1,2 @@
+--!strict
+-- Replaces Roblox's default health regeneration: health only regenerates in the lobby (server).
