@@ -1,0 +1,13 @@
+# Selene standard library for the Lune test suite (selected by tests/selene.toml: std = "lune").
+# It is Selene's built-in Roblox library with one override: Lune's require takes a string, either
+# a path relative to the calling file ("../../src/shared/Age") or a built-in ("@lune/process").
+# Roblox's require takes a ModuleScript or asset id, so plain "roblox" rejects these calls.
+# The override is declared via `base` (documented to take precedence over the base library);
+# combining with "roblox+lune" did not let this definition win.
+---
+base: roblox
+name: roblox # keep Selene's Roblox-specific lints active, exactly as for src
+globals:
+  require:
+    args:
+      - type: string

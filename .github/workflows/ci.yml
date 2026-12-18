@@ -1,0 +1,110 @@
+# Phase 1 CI: runs the existing project checks (scripts/check.ps1) on Ubuntu.
+#
+# Security boundaries (see the approved AI collaboration architecture):
+#   * No secrets are referenced anywhere in this workflow.
+#   * The job token is read-only (contents: read) and is not persisted into the checkout.
+#   * The checks execute repository code (Rojo, Selene, StyLua, Lune tests), so this job must never
+#     receive API keys or write permissions. Later phases report results from a separate job.
+#   * No Roblox credentials exist; nothing here publishes a place or touches DataStores.
+#     (Selene's "roblox" standard library is generated from Roblox's public API dump.)
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: StyLua, Selene, Rojo, Lune
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      ROKIT_VERSION: "1.2.0" # same Rokit version as the local toolchain
+    steps:
+      - name: Check out
+        uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+
+      - name: Verify no API secrets are present
+        run: |
+          if env | cut -d= -f1 | grep -Eiq 'ANTHROPIC|OPENAI|CODEX|ROBLOX'; then
+            echo "::error::An API or Roblox credential is present in the CI environment."
+            exit 1
+          fi
+          echo "No API or Roblox credentials in the environment."
+
+      - name: Install Rokit ${{ env.ROKIT_VERSION }}
+        env:
+          GH_TOKEN: ${{ github.token }} # read-only; only used to download the public Rokit release
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rokit"
+          cd "$RUNNER_TEMP/rokit"
+          gh release download "v$ROKIT_VERSION" --repo rojo-rbx/rokit --pattern '*linux-x86_64.zip' \
+            || gh release download "$ROKIT_VERSION" --repo rojo-rbx/rokit --pattern '*linux-x86_64.zip'
+          sha256sum ./*.zip
+          unzip -o ./*.zip
+          chmod +x ./rokit
+          ./rokit self-install
+          echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+
+      - name: Install toolchain from rokit.toml
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Authenticating only raises the GitHub API rate limit; the install still works without it.
+          rokit authenticate github --token "$GH_TOKEN" || echo "::warning::Rokit authentication failed; installing unauthenticated."
+          rokit install --no-trust-check
+          # Remove the stored token before any repository code runs.
+          rm -f "$HOME/.rokit/auth.toml"
+
+      - name: Run project checks (scripts/check.ps1)
+        shell: pwsh
+        timeout-minutes: 10 # a stalled check fails fast instead of using the whole job timeout
+        env:
+          ARA_TEST_TRACE: "1" # print each Lune test before it runs, so a hang shows where it stopped
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          pwsh -NoProfile -File scripts/check.ps1 *>&1 | Tee-Object -FilePath build/check-report.txt
+          exit $LASTEXITCODE
+
+      - name: Summarise results
+        if: always()
+        run: |
+          {
+            echo "### Anime RNG Arena checks"
+            echo
+            echo "Commit: \`${GITHUB_SHA}\`"
+            echo
+            echo '```'
+            if [ -f build/check-report.txt ]; then
+              grep -E '^(== |[0-9]+ (errors|warnings|parse errors)|[0-9]+ passed|ALL CHECKS PASSED|.*check\(s\) failed|.*FAILED|FAIL )' build/check-report.txt || true
+            else
+              echo "No check report was produced."
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload check report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: check-report-${{ github.sha }}
+          path: |
+            build/check-report.txt
+            build/selene-report.txt
+          if-no-files-found: warn
+          retention-days: 14

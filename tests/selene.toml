@@ -1,0 +1,8 @@
+# Selene config for the Lune test suite. Run selene from inside tests/ so this file is used:
+#   cd tests; selene .
+# Tests run under Lune, not Roblox. tests/lune.yml is Selene's Roblox library (via `base: roblox`)
+# plus Lune's file-path require. All other rules match the root selene.toml.
+std = "lune"
+
+[lints]
+shadowing = "allow"
