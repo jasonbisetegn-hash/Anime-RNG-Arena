@@ -39,9 +39,11 @@ after pressing Play, the server prints, in this order:
 | T0a | Press Play, watch Output | The lines above; no `[Boot] ... FAILED` and no red errors |
 | T0b | Look around after spawning | You stand in the lobby at the back wall; stations, bridge and arena visible; Explorer shows `Workspace > World` with ~200 parts |
 | T0c | Reset character (Esc → Reset) | Respawn in the lobby after ~4 s (respawns are handled by `SpawnService`) |
-| T0d | Walk off the bridge into the void | Die below y = -60 and respawn in the lobby after ~4 s |
+| T0d | Walk off the bridge into the void | Output shows `[Spawn] <you> fell below y -60`; you die and respawn in the lobby after ~4 s |
 
 If a `[Boot] ... FAILED` warning appears, send its full text (it includes a stack trace).
+
+Known harmless Output line: `rbxassetid://203785492 ... Asset type does not match requested type`. That asset is an audio clip ("Pop Close Sound") that this game never references; it comes from a Studio plugin or your avatar. To confirm, Play with plugins disabled (Plugins tab → Manage Plugins).
 
 ## Core loop (solo)
 

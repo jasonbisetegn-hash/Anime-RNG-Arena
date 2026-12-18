@@ -591,7 +591,8 @@ function ArenaService.Init()
 	root = Instance.new("Folder")
 	root.Name = "World"
 	root.Parent = Workspace
-	Workspace.FallenPartsDestroyHeight = World.KillY
+	-- Workspace.FallenPartsDestroyHeight cannot be written by game scripts (Roblox requires the
+	-- Plugin or Open Cloud capability). SpawnService enforces World.KillY instead.
 	lighting()
 	log("lighting done")
 	arena()

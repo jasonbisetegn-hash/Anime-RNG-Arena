@@ -42,6 +42,9 @@ Read this before starting. Update it at the end of every task (in the same pull 
 ## Known issues
 
 - Not play-tested in Studio yet (agents cannot run Studio).
+- Game scripts cannot write `Workspace.FallenPartsDestroyHeight` (PluginOrOpenCloud capability). This
+  stopped the map from being built in 0.1.0. `SpawnService` enforces `World.KillY` instead;
+  `tests/Boot.luau` fails if any source writes a property in its `RESTRICTED` list.
 - Startup logging (`Debug.BootLog`) is temporary: turn it off after the Studio startup test passes.
 - Character spawning is manual (`CharacterAutoLoads = false`): new respawn rules go in `SpawnService`.
 - Combat animations are procedural arm poses; real animation assets can replace them later.

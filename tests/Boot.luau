@@ -6,7 +6,8 @@
 --   * every service requires, initialises and starts without an error;
 --   * the map (World folder) is built before any character is loaded;
 --   * every SpawnLocation stands on a solid floor;
---   * a joining player gets a character only after the world exists.
+--   * a joining player gets a character only after the world exists;
+--   * no script writes a property that Roblox refuses to game scripts (see RESTRICTED).
 -- Roblox-only services (DataStores, MarketplaceService, tweens, signals) are stubbed. Instance
 -- properties are real: setting an unknown property or a wrong type fails here as in Studio.
 local fs = require("@lune/fs")
@@ -258,7 +259,47 @@ local function indexOf(pattern: string): number?
 	return nil
 end
 
+-- Properties that a game Script may not write in Roblox (Lune does not enforce this, so it is checked
+-- here). Writing one fails at runtime, e.g. "The current thread cannot write 'FallenPartsDestroyHeight'
+-- (lacking capability PluginOrOpenCloud)", which stopped the map from being built in 0.1.0.
+local RESTRICTED = { "FallenPartsDestroyHeight", "StreamingEnabled", "SignalBehavior", "StreamingTargetRadius" }
+
 print("Boot smoke test")
+local writes = {}
+for _, folder in { "src/server", "src/shared", "src/client", "src/character" } do
+	local function scan(path: string)
+		for _, name in fs.readDir(path) do
+			local full = `{path}/{name}`
+			if fs.isDir(full) then
+				scan(full)
+			elseif string.sub(name, -5) == ".luau" then
+				local lineNumber = 0
+				for line in string.gmatch(fs.readFile(full) .. "\n", "([^\n]*)\n") do
+					lineNumber += 1
+					local code = string.gsub(line, "%-%-.*$", "")
+					for _, property in RESTRICTED do
+						if string.find(code, `[%.%]"']{property}["%]]?%s*=[^=]`) then
+							table.insert(writes, `{full}:{lineNumber} writes {property}`)
+						end
+					end
+				end
+			end
+		end
+	end
+	scan(folder)
+end
+for _, write in writes do
+	print(`       {write}`)
+end
+check(#writes == 0, `no source file writes a restricted property ({table.concat(RESTRICTED, ", ")})`)
+
+local function readProperty(instance, property: string): string
+	local ok, value = pcall(function()
+		return instance[property]
+	end)
+	return if ok then tostring(value) else "<unset>"
+end
+local fallenBefore = readProperty(Workspace, "FallenPartsDestroyHeight")
 local placePlayers = place:FindFirstChildOfClass("Players")
 check(
 	placePlayers ~= nil and placePlayers.CharacterAutoLoads == false,
@@ -276,6 +317,10 @@ end
 check(indexOf("FAILED") == nil, "no service failed to require, Init or Start")
 check(indexOf("[Anime RNG Arena] server ready") ~= nil, "server reports ready")
 check(Players.CharacterAutoLoads == false, "SpawnService turns off automatic character loading")
+check(
+	readProperty(Workspace, "FallenPartsDestroyHeight") == fallenBefore,
+	"startup does not change Workspace.FallenPartsDestroyHeight"
+)
 
 local worldDone = indexOf("[Arena] world ready")
 local dataInit = indexOf("[Boot] Init PlayerDataService...")
