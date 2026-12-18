@@ -4,7 +4,13 @@
 return table.freeze({
 	Name = "Anime RNG Arena",
 	Tagline = "ROLL. UNLOCK. FIGHT. ASCEND.",
-	Version = "0.1.0",
+	Version = "0.1.1",
+
+	-- Temporary startup diagnostics: prints service order, map build and spawning to Output.
+	-- Set BootLog = false once Studio play-testing has confirmed startup.
+	Debug = {
+		BootLog = true,
+	},
 
 	Data = {
 		StoreName = "ARA_PlayerData_v1",

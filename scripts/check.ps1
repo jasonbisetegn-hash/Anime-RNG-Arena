@@ -32,5 +32,7 @@ Step "selene" {
     $global:LASTEXITCODE = [int](($srcCode -ne 0) -or ($testCode -ne 0))
 }
 Step "lune tests"     { lune run tests/run.luau }
+# Boots the built place (Main and every service) and checks the map exists before anyone spawns.
+Step "boot smoke"     { lune run tests/Boot.luau build/AnimeRNGArena.rbxl }
 if ($fail -eq 0) { Write-Host "ALL CHECKS PASSED" -ForegroundColor Green; exit 0 }
 Write-Host "$fail check(s) failed" -ForegroundColor Red; exit 1

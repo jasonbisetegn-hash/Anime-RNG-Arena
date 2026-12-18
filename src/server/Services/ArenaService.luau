@@ -2,6 +2,8 @@
 -- Builds the world when the server starts: lighting, the safe lobby with its stations, the bridge,
 -- the arena with cover and boundaries, spawn points and training dummies. Also adds nameplates.
 -- Everything is made from parts in code so the place file stays empty and reviewable.
+-- Main runs this service's Init before any other service, and SpawnService only loads characters
+-- once Ready() is true, so nobody spawns before the floor exists.
 
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
@@ -18,6 +20,13 @@ local World = GameConfig.World
 local ArenaService = {}
 
 local root: Folder
+local ready = false
+
+local function log(message: string)
+	if GameConfig.Debug.BootLog then
+		print(`[Arena] {message}`)
+	end
+end
 
 local PALETTE = {
 	Floor = Color3.fromRGB(38, 34, 54),
@@ -118,7 +127,7 @@ local function bob(object: BasePart, height: number, seconds: number)
 	TweenService:Create(
 		object,
 		TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-		{ Position = object.Position + Vector3.new(0, height, 0) }
+		{ Position = object.CFrame.Position + Vector3.new(0, height, 0) }
 	):Play()
 end
 
@@ -552,15 +561,49 @@ function ArenaService.Leaderboard(): SurfaceGui?
 	return leaderboardSurface
 end
 
+-- True once the lobby, bridge, arena and spawn points have been built.
+function ArenaService.Ready(): boolean
+	return ready
+end
+
+-- Casts down from each spawn point and returns the spawns with no solid floor directly beneath them.
+local function checkSpawns(): { string }
+	local problems = {}
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	for _, spawn in root:GetChildren() do
+		if spawn:IsA("SpawnLocation") then
+			params.FilterDescendantsInstances = { spawn }
+			local position = spawn.CFrame.Position
+			local hit = Workspace:Raycast(position + Vector3.new(0, 3, 0), Vector3.new(0, -10, 0), params)
+			if hit == nil or not hit.Instance.CanCollide then
+				table.insert(problems, `{spawn.Name} at {position}`)
+			else
+				log(`{spawn.Name} at {position} stands on {hit.Instance.Name} (floor y {hit.Position.Y})`)
+			end
+		end
+	end
+	return problems
+end
+
 function ArenaService.Init()
+	local started = os.clock()
 	root = Instance.new("Folder")
 	root.Name = "World"
 	root.Parent = Workspace
 	Workspace.FallenPartsDestroyHeight = World.KillY
-	Players.RespawnTime = GameConfig.Combat.RespawnTime
 	lighting()
+	log("lighting done")
 	arena()
+	log(`arena done ({#root:GetChildren()} parts so far)`)
 	lobby()
+	log(`lobby, bridge and spawns done ({#root:GetChildren()} parts)`)
+	local problems = checkSpawns()
+	if #problems > 0 then
+		warn(`[Arena] Spawn points without a floor beneath them: {table.concat(problems, "; ")}`)
+	end
+	ready = true
+	log(`world ready in {math.round((os.clock() - started) * 1000)} ms`)
 end
 
 function ArenaService.Start()
