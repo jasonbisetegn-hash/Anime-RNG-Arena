@@ -4,12 +4,14 @@ Read this before starting. Update it at the end of every task (in the same pull 
 
 ## Current state
 
-- **Phase:** playable MVP code complete (phases 3-8 in code); next: ForgeGUI icons, owner Studio test.
-- **Integration branch:** `develop`. `main` holds only the initial commit and changes only through
-  an owner-approved pull request.
-- **Latest work:** branch `assets/power-icons` (25 ForgeGUI power icons, `docs/ASSETS.md`).
-- **Tests:** `scripts/check.ps1`: 45 passed, 0 failed (Lune). Rojo build, StyLua and Selene clean.
-- **Studio:** not yet play-tested. Checklist: `docs/STUDIO_TESTS.md`.
+- **Phase:** MVP 0.1.0 merged to `main` (PR #4, merged by the owner before Studio testing).
+  First Studio test found: player spawns in the sky and falls, map missing.
+- **Branching:** `main` is the baseline. Bugfixes branch from `main` (`fix/...`) and merge only after
+  the owner confirms in Studio. `develop` equals `main` at d24f96a's content.
+- **Latest work:** branch `fix/world-before-spawn` (0.1.1): controlled spawning, map built first,
+  isolated service startup, temporary boot logging, boot smoke test (`tests/Boot.luau`).
+- **Tests:** `scripts/check.ps1`: 45 unit tests passed, boot smoke test passed; Rojo, StyLua, Selene clean.
+- **Studio:** fix not yet verified in Studio. Owner runs `docs/STUDIO_TESTS.md` T0a-T0d, then T1+.
 - **Files being modified right now:** none (between tasks).
 
 ## Done
@@ -40,6 +42,11 @@ Read this before starting. Update it at the end of every task (in the same pull 
 ## Known issues
 
 - Not play-tested in Studio yet (agents cannot run Studio).
+- Game scripts cannot write `Workspace.FallenPartsDestroyHeight` (PluginOrOpenCloud capability). This
+  stopped the map from being built in 0.1.0. `SpawnService` enforces `World.KillY` instead;
+  `tests/Boot.luau` fails if any source writes a property in its `RESTRICTED` list.
+- Startup logging (`Debug.BootLog`) is temporary: turn it off after the Studio startup test passes.
+- Character spawning is manual (`CharacterAutoLoads = false`): new respawn rules go in `SpawnService`.
 - Combat animations are procedural arm poses; real animation assets can replace them later.
 - No sound effects yet.
 

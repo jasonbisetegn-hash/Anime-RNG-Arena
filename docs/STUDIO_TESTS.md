@@ -4,7 +4,7 @@ Agents cannot play-test in Studio. The owner runs these and reports results as `
 
 ## Quick start (no saving)
 
-1. `cd C:\Users\Jason\roblox-game\Anime-RNG-Arena`, `git switch develop`, `git pull`.
+1. `cd C:\Users\Jason\roblox-game\Anime-RNG-Arena`, `git switch <branch under test>`, `git pull`.
 2. `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` (builds `build/AnimeRNGArena.rbxl`).
 3. Studio: **File → Open from File** → `build/AnimeRNGArena.rbxl`, then **Play**.
    An unpublished place uses in-memory data ("Studio test mode: progress is not saved" on the HUD).
@@ -18,6 +18,32 @@ local data = require(s.PlayerDataService).Get(plr)
 data.Coins += 100000; data.Shards += 1000; data.RollTokens += 50
 require(s.EconomyService).Publish(plr)
 ```
+
+## Startup (run first)
+
+Startup diagnostics are on while `Config/Game.luau` has `Debug.BootLog = true`. In **View → Output**
+after pressing Play, the server prints, in this order:
+
+1. `[Boot] starting Anime RNG Arena 0.1.1`, then `[Boot] require <Service> ok` for 11 services.
+2. `[Boot] Init ArenaService...`, `[Arena] lighting done`, `[Arena] arena done (...)`,
+   `[Arena] lobby, bridge and spawns done (...)`, three `[Arena] LobbySpawn at ... stands on LobbyFloor`,
+   `[Arena] world ready in ... ms`, `[Boot] Init ArenaService ok`.
+3. `[Boot] Init <Service> ok` for the other ten services (PlayerDataService may warn that DataStores
+   are unavailable: expected in an unpublished place).
+4. `[Boot] Start <Service> ok` for all 11, ending with `[Spawn] spawning enabled (...)`.
+5. `[Anime RNG Arena] server ready`, then `[Spawn] loading character for <you>` and
+   `[Spawn] <you> spawned at <x, y, z>` with y a few studs above 0 and z near -173.
+
+| # | Check | Expected |
+| --- | --- | --- |
+| T0a | Press Play, watch Output | The lines above; no `[Boot] ... FAILED` and no red errors |
+| T0b | Look around after spawning | You stand in the lobby at the back wall; stations, bridge and arena visible; Explorer shows `Workspace > World` with ~200 parts |
+| T0c | Reset character (Esc → Reset) | Respawn in the lobby after ~4 s (respawns are handled by `SpawnService`) |
+| T0d | Walk off the bridge into the void | Output shows `[Spawn] <you> fell below y -60`; you die and respawn in the lobby after ~4 s |
+
+If a `[Boot] ... FAILED` warning appears, send its full text (it includes a stack trace).
+
+Known harmless Output line: `rbxassetid://203785492 ... Asset type does not match requested type`. That asset is an audio clip ("Pop Close Sound") that this game never references; it comes from a Studio plugin or your avatar. To confirm, Play with plugins disabled (Plugins tab → Manage Plugins).
 
 ## Core loop (solo)
 
